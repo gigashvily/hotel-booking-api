@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Booking System</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: #1f2937;
+            padding-bottom: 50px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+            padding: 0 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            border: 1px solid #d1d5db;
+            padding: 12px 22px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #374151;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+        }
+
+        .tab-btn:hover {
+            background: #eff6ff;
+            border-color: #3b82f6;
+        }
+
+        .tab-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        @media (max-width: 900px) {
+            .tab-content.active {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            overflow-x: auto;
+        }
+
+        .card h2 {
+            font-size: 19px;
+            margin-bottom: 18px;
+            color: #111827;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #4b5563;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #f9fafb;
+        }
+
+        input:focus, select:focus {
+            border-color: #2563eb;
+            background: white;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 5px;
+        }
+
+        .btn:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+            font-size: 14px;
+        }
+
+        th {
+            background: #f9fafb;
+            color: #4b5563;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .nowrap {
+            white-space: nowrap;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .badge-confirmed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .badge-cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .item-list {
+            display: grid;
+            gap: 14px;
+        }
+
+        .hotel-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 16px;
+        }
+
+        .hotel-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f9fafb;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .hotel-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+
+        .hotel-card img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            display: block;
+            background: #e5e7eb;
+        }
+
+        .hotel-card-body {
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .hotel-card-body h3 {
+            font-size: 16px;
+            color: #111827;
+            margin-bottom: 5px;
+        }
+
+        .hotel-card-body p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .item-box {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9fafb;
+        }
+
+        .item-box h3 {
+            font-size: 16px;
+            color: #111827;
+            margin-bottom: 4px;
+        }
+
+        .item-box p {
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .stars {
+            color: #f59e0b;
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            padding: 14px 22px;
+            border-radius: 10px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🏨 Hotel Booking System</h1>
+    <p>სასტუმროებისა და ოთახების დაჯავშნის მართვის პანელი</p>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('hotels', this)">🏨 სასტუმროები</button>
+        <button class="tab-btn" onclick="switchTab('rooms', this)">🛏️ ოთახები</button>
+        <button class="tab-btn" onclick="switchTab('bookings', this)">📅 ჯავშნები</button>
+    </div>
+
+    <!-- სასტუმროების ტაბი -->
+    <div id="hotels" class="tab-content active">
+        <div class="card">
+            <h2>➕ სასტუმროს დამატება</h2>
+            <form id="hotelForm">
+                <div class="form-group">
+                    <label>სასტუმროს სახელი</label>
+                    <input type="text" id="hotelName" placeholder="მაგ: Rooms Hotel Tbilisi" required>
+                </div>
+                <div class="form-group">
+                    <label>ქალაქი</label>
+                    <input type="text" id="hotelCity" placeholder="მაგ: Tbilisi" required>
+                </div>
+                <div class="form-group">
+                    <label>მისამართი</label>
+                    <input type="text" id="hotelAddress" placeholder="მაგ: 14 Merab Kostava St" required>
+                </div>
+                <div class="form-group">
+                    <label>ვარსკვლავები (1-5)</label>
+                    <input type="number" id="hotelStars" min="1" max="5" value="5" required>
+                </div>
+                <div class="form-group">
+                    <label>ფოტოს ლინკი (URL - არასავალდებულო)</label>
+                    <input type="url" id="hotelImageUrl" placeholder="https://example.com/hotel.jpg">
+                </div>
+                <button type="submit" class="btn">სასტუმროს დამატება</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>📋 არსებული სასტუმროები</h2>
+            <div id="hotelsList" class="hotel-grid">იტვირთება...</div>
+        </div>
+    </div>
+
+    <!-- ოთახების ტაბი -->
+    <div id="rooms" class="tab-content">
+        <div class="card">
+            <h2>➕ ოთახის დამატება</h2>
+            <form id="roomForm">
+                <div class="form-group">
+                    <label>აირჩიე სასტუმრო</label>
+                    <select id="roomHotelId" required></select>
+                </div>
+                <div class="form-group">
+                    <label>ოთახის ნომერი</label>
+                    <input type="text" id="roomNumber" placeholder="მაგ: 101" required>
+                </div>
+                <div class="form-group">
+                    <label>ტიპი</label>
+                    <select id="roomType" required>
+                        <option value="SINGLE">SINGLE</option>
+                        <option value="DOUBLE">DOUBLE</option>
+                        <option value="SUITE">SUITE</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ფასი ღამეში (₾)</label>
+                    <input type="number" id="roomPrice" min="1" step="0.01" placeholder="მაგ: 250" required>
+                </div>
+                <button type="submit" class="btn">ოთახის დამატება</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>🛏️ არჩეული სასტუმროს ოთახები</h2>
+            <div class="form-group">
+                <select id="filterRoomHotelId" onchange="loadRoomsByHotel()"></select>
+            </div>
+            <div id="roomsList" class="item-list">აირჩიე სასტუმრო...</div>
+        </div>
+    </div>
+
+    <!-- ჯავშნების ტაბი -->
+    <div id="bookings" class="tab-content">
+        <div class="card">
+            <h2>📅 ახალი ჯავშანი</h2>
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label>აირჩიე სასტუმრო და ოთახი</label>
+                    <select id="bookingRoomId" required></select>
+                </div>
+                <div class="form-group">
+                    <label>სტუმრის სახელი</label>
+                    <input type="text" id="guestName" placeholder="მაგ: ნიკა გიგაშვილი" required>
+                </div>
+                <div class="form-group">
+                    <label>ელ-ფოსტა</label>
+                    <input type="email" id="guestEmail" placeholder="example@mail.com" required>
+                </div>
+                <div class="form-group">
+                    <label>შესვლის თარიღი</label>
+                    <input type="date" id="checkInDate" required>
+                </div>
+                <div class="form-group">
+                    <label>გასვლის თარიღი</label>
+                    <input type="date" id="checkOutDate" required>
+                </div>
+                <button type="submit" class="btn">დაჯავშნა</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h2>🧾 ყველა ჯავშანი</h2>
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>სტუმარი</th>
+                    <th>სასტუმრო და ოთახი</th>
+                    <th>თარიღები</th>
+                    <th>ფასი</th>
+                    <th>სტატუსი</th>
+                    <th>მოქმედება</th>
+                </tr>
+                </thead>
+                <tbody id="bookingsList">
+                <tr><td colspan="7">იტვირთება...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+    const API = '/api';
+
+    function showToast(message, type = 'success') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = `toast ${type}`;
+        toast.style.display = 'block';
+        setTimeout(() => toast.style.display = 'none', 3500);
+    }
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+
+        if (tabId === 'hotels') loadHotels();
+        if (tabId === 'rooms') loadHotels().then(loadRoomsByHotel);
+        if (tabId === 'bookings') {
+            loadAllRoomsForBooking();
+            loadBookings();
+        }
+    }
+
+    // 1. სასტუმროები
+    async function loadHotels() {
+        try {
+            const res = await fetch(`${API}/hotels`);
+            const hotels = await res.json();
+
+            const list = document.getElementById('hotelsList');
+            const roomHotelSelect = document.getElementById('roomHotelId');
+            const filterHotelSelect = document.getElementById('filterRoomHotelId');
+
+            const prevFilterVal = filterHotelSelect.value;
+
+            roomHotelSelect.innerHTML = '';
+            filterHotelSelect.innerHTML = '';
+
+            if (!hotels.length) {
+                list.innerHTML = '<p>სასტუმროები ჯერ არ არის დამატებული.</p>';
+                return [];
+            }
+
+            list.innerHTML = hotels.map(h => `
+                <div class="hotel-card">
+                    ${h.imageUrl ? `<img src="${h.imageUrl}" alt="${h.name}" onerror="this.style.display='none'">` : ''}
+                    <div class="hotel-card-body">
+                        <h3>${h.name} <span class="stars">${'⭐'.repeat(h.stars || 0)}</span></h3>
+                        <p>📍 ${h.city}, ${h.address}</p>
+                        <p style="font-size:12px; color:#9ca3af; margin-top:4px;">ID: ${h.id}</p>
+                        <button class="btn-danger" style="margin-top:auto; padding-top:8px; width:100%;" onclick="deleteHotel(${h.id})">🗑️ წაშლა</button>
+                    </div>
+                </div>
+            `).join('');
+
+            hotels.forEach(h => {
+                const opt1 = new Option(`${h.name} (${h.city})`, h.id);
+                const opt2 = new Option(`${h.name} (${h.city})`, h.id);
+                roomHotelSelect.add(opt1);
+                filterHotelSelect.add(opt2);
+            });
+
+            if (prevFilterVal) filterHotelSelect.value = prevFilterVal;
+            return hotels;
+        } catch (err) {
+            console.error(err);
+            document.getElementById('hotelsList').innerHTML = '<p style="color:red;">შეცდომა ჩატვირთვისას!</p>';
+            return [];
+        }
+    }
+
+    document.getElementById('hotelForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = {
+            name: document.getElementById('hotelName').value,
+            city: document.getElementById('hotelCity').value,
+            address: document.getElementById('hotelAddress').value,
+            stars: parseInt(document.getElementById('hotelStars').value),
+            imageUrl: document.getElementById('hotelImageUrl').value.trim() || null
+        };
+
+        try {
+            const res = await fetch(`${API}/hotels`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error('ვერ დაემატა სასტუმრო');
+            showToast('სასტუმრო წარმატებით დაემატა!');
+            e.target.reset();
+            loadHotels();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    async function deleteHotel(id) {
+        if (!confirm(`ნამდვილად გინდა სასტუმრო #${id}-ის წაშლა?`)) return;
+        try {
+            const res = await fetch(`${API}/hotels/${id}`, { method: 'DELETE' });
+            if (!res.ok) throw new Error('ვერ წაიშალა (შესაძლოა ამ სასტუმროზე აქტიური ჯავშნებია)');
+            showToast('სასტუმრო წაიშალა!');
+            loadHotels();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    // 2. ოთახები
+    async function loadRoomsByHotel() {
+        const hotelId = document.getElementById('filterRoomHotelId').value;
+        const list = document.getElementById('roomsList');
+        if (!hotelId) {
+            list.innerHTML = '<p>ჯერ დაამატე სასტუმრო.</p>';
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/rooms/hotel/${hotelId}`);
+            const rooms = await res.json();
+
+            if (!rooms.length) {
+                list.innerHTML = '<p>ამ სასტუმროში ოთახები ჯერ არ არის.</p>';
+                return;
+            }
+
+            list.innerHTML = rooms.map(r => `
+                <div class="item-box">
+                    <div>
+                        <h3>ოთახი #${r.roomNumber} <span style="font-size:13px; color:#2563eb;">(${r.type})</span></h3>
+                        <p>ID: ${r.id} | ფასი: <strong>${r.pricePerNight} ₾</strong> / ღამე</p>
+                    </div>
+                </div>
+            `).join('');
+        } catch (err) {
+            list.innerHTML = '<p style="color:red;">ოთახების ჩატვირთვა ვერ მოხერხდა.</p>';
+        }
+    }
+
+    document.getElementById('roomForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = {
+            hotelId: parseInt(document.getElementById('roomHotelId').value),
+            roomNumber: document.getElementById('roomNumber').value,
+            type: document.getElementById('roomType').value,
+            pricePerNight: parseFloat(document.getElementById('roomPrice').value)
+        };
+
+        try {
+            const res = await fetch(`${API}/rooms`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) throw new Error('ვერ დაემატა ოთახი');
+            showToast('ოთახი წარმატებით დაემატა!');
+            document.getElementById('filterRoomHotelId').value = data.hotelId;
+            e.target.reset();
+            loadRoomsByHotel();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    // ყველა ოთახის ჩატვირთვა ჯავშნის ფორმის Dropdown-ში
+    async function loadAllRoomsForBooking() {
+        const select = document.getElementById('bookingRoomId');
+        select.innerHTML = '<option value="">იტვირთება...</option>';
+
+        try {
+            const hotelsRes = await fetch(`${API}/hotels`);
+            const hotels = await hotelsRes.json();
+
+            let options = '';
+            for (const h of hotels) {
+                const roomsRes = await fetch(`${API}/rooms/hotel/${h.id}`);
+                const rooms = await roomsRes.json();
+                for (const r of rooms) {
+                    options += `<option value="${r.id}">${h.name} — ოთახი #${r.roomNumber} (${r.type}, ${r.pricePerNight} ₾) [ID: ${r.id}]</option>`;
+                }
+            }
+
+            select.innerHTML = options || '<option value="">ოთახები არ მოიძებნა</option>';
+        } catch (err) {
+            select.innerHTML = '<option value="">შეცდომა ჩატვირთვისას</option>';
+        }
+    }
+
+    // 3. ჯავშნები
+    async function loadBookings() {
+        const tbody = document.getElementById('bookingsList');
+        try {
+            const res = await fetch(`${API}/bookings`);
+            const bookings = await res.json();
+
+            if (!bookings.length) {
+                tbody.innerHTML = '<tr><td colspan="7">ჯავშნები ჯერ არ არის.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = bookings.map(b => {
+                const hotelName = b.room && b.room.hotel ? b.room.hotel.name : 'უცნობი სასტუმრო';
+                const roomNumber = b.room ? b.room.roomNumber : '?';
+                const roomId = b.room ? b.room.id : '?';
+                const isConfirmed = b.status === 'CONFIRMED';
+
+                return `
+                    <tr>
+                        <td class="nowrap"><strong>#${b.id}</strong></td>
+                        <td>
+                            <strong>${b.guestName}</strong><br>
+                            <small style="color:#6b7280;">${b.guestEmail}</small>
+                        </td>
+                        <td>
+                            <strong>${hotelName}</strong><br>
+                            <small style="color:#6b7280;">ოთახი #${roomNumber} (ID: ${roomId})</small>
+                        </td>
+                        <td class="nowrap">${b.checkInDate} →<br>${b.checkOutDate}</td>
+                        <td class="nowrap"><strong>${b.totalPrice} ₾</strong></td>
+                        <td>
+                            <span class="badge ${isConfirmed ? 'badge-confirmed' : 'badge-cancelled'}">
+                                ${b.status}
+                            </span>
+                        </td>
+                        <td>
+                            ${isConfirmed
+                    ? `<button class="btn-danger" onclick="cancelBooking(${b.id})">გაუქმება</button>`
+                    : '-'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        } catch (err) {
+            tbody.innerHTML = '<tr><td colspan="7" style="color:red;">შეცდომა ჯავშნების ჩატვირთვისას!</td></tr>';
+        }
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const data = {
+            roomId: parseInt(document.getElementById('bookingRoomId').value),
+            guestName: document.getElementById('guestName').value,
+            guestEmail: document.getElementById('guestEmail').value,
+            checkInDate: document.getElementById('checkInDate').value,
+            checkOutDate: document.getElementById('checkOutDate').value
+        };
+
+        try {
+            const res = await fetch(`${API}/bookings`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            if (!res.ok) {
+                const errText = await res.text();
+                throw new Error(errText || 'ვერ დაიჯავშნა ოთახი');
+            }
+            showToast('ჯავშანი წარმატებით შეიქმნა!');
+            e.target.reset();
+            loadBookings();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    });
+
+    async function cancelBooking(id) {
+        if (!confirm(`ნამდვილად გინდა ჯავშანი #${id}-ის გაუქმება?`)) return;
+        try {
+            const res = await fetch(`${API}/bookings/${id}/cancel`, { method: 'PUT' });
+            if (!res.ok) throw new Error('ვერ გაუქმდა ჯავშანი');
+            showToast('ჯავშანი გაუქმდა!');
+            loadBookings();
+        } catch (err) {
+            showToast(err.message, 'error');
+        }
+    }
+
+    // საწყისი ჩატვირთვა
+    loadHotels();
+</script>
+
+</body>
+</html>
